@@ -17,6 +17,23 @@
 <body>
   <h1>📡 Crypto Radar Colombia</h1>
   <div>
+  <h2>Calculadora USDT → COP</h2>
+  <input id="cant" type="number" inputmode="decimal" placeholder="Cantidad de USDT" style="font-size:18px; width:90%; padding:8px">
+  <p id="resultado">Escribe una cantidad</p>
+  <small>Valor de referencia; el precio real puede variar.</small>
+</div>
+<script>
+  document.getElementById("cant").addEventListener("input", e => {
+    const salida = document.getElementById("resultado");
+    try {
+      const tasa = JSON.parse(localStorage.getItem("precios")).d.tether.cop;
+      salida.textContent = "$" + (Number(e.target.value) * tasa).toLocaleString("es-CO", { maximumFractionDigits: 0 }) + " COP";
+    } catch (error) {
+      salida.textContent = "Espera a que carguen los precios";
+    }
+  });
+</script>
+  <div>
     <h2>10 monedas principales</h2>
     <p id="estado">Cargando...</p>
     <table>
