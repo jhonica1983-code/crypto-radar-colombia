@@ -1,38 +1,50 @@
+
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crypto Radar Colombia</title>
   <style>
-    body { font-family: sans-serif; background: #0f172a; color: #f1f5f9; padding: 20px; }
-    h1 { color: #facc15; }
-    div { background: #1e293b; padding: 16px; border-radius: 12px; margin-bottom: 12px; }
+    body { font-family: sans-serif; background: #0f172a; color: #f1f5f9; padding: 16px; }
+    h1, a { color: #facc15; }
+    div { background: #1e293b; padding: 14px; border-radius: 12px; margin-bottom: 12px; }
+    table { width: 100%; font-size: 14px; border-collapse: collapse; }
+    th, td { text-align: right; padding: 6px 2px; }
+    th:first-child, td:first-child { text-align: left; }
   </style>
 </head>
 <body>
-  <h1>📡 Crypto Radar Colombia</h1><div>
-  <h2>Precios (COP)</h2>
-  <p id="precios">Cargando...</p>
-  <small>Datos de <a href="https://www.coingecko.com" style="color:#facc15">CoinGecko</a></small>
-</div>
-<script>
-  fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=cop")
-    .then(r => r.json())
-    .then(d => {
-      const f = n => "$" + n.toLocaleString("es-CO");
-      document.getElementById("precios").innerHTML =
-        "BTC: " + f(d.bitcoin.cop) + "<br>ETH: " + f(d.ethereum.cop) + "<br>SOL: " + f(d.solana.cop);
-    })
-    .catch(() => {
-      document.getElementById("precios").textContent = "Precios no disponibles. Recarga en un minuto.";
-    });
-</script>
+  <h1>📡 Crypto Radar Colombia</h1>
+  <div>
+    <h2>Top 10</h2>
+    <p id="estado">Cargando...</p>
+    <table>
+      <thead><tr><th>Moneda</th><th>COP</th><th>USDT</th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+    <small>Datos de <a href="https://www.coingecko.com">CoinGecko</a></small>
+  </div>
   <div><h2>Análisis</h2><p>Próximamente: análisis del mercado cripto.</p></div>
   <div><h2>Aprende</h2><p>Guías sencillas para empezar.</p></div>
-  <div><h2>Seguridad</h2><p>Cómo identificar estafas.</p></div>
-  <p><a href="guia-estafas.html" style="color:#facc15">Leer: cómo detectar estafas →</a></p>
+  <div><h2>Seguridad</h2><p><a href="guia-estafas.html">Leer: cómo detectar estafas →</a></p></div>
   <p><small>Contenido informativo, no es asesoría financiera.</small></p>
+<script>
+  const fuera = ["tether","usd-coin","usds","dai","ethena-usde","usd1-wlfi","paypal-usd","staked-ether","wrapped-steth","wrapped-bitcoin","wrapped-eeth","weth","wrapped-beacon-eth","coinbase-wrapped-btc","binance-bridged-usdt-bnb-smart-chain","figure-heloc","blackrock-usd-institutional-digital-liquidity-fund"];
+  const num = n => n.toLocaleString("es-CO", { maximumFractionDigits: n < 10 ? 4 : n < 1000 ? 2 : 0 });
+  const estado = document.getElementById("estado");
+  fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=cop&order=market_cap_desc&per_page=50")
+    .then(r => r.json())
+    .then(lista => {
+      const usdt = lista.find(c => c.id === "tether").current_price;
+      lista.filter(c => !fuera.includes(c.id)).slice(0, 10).forEach(c => {
+        const fila = document.getElementById("filas").insertRow();
+        [c.symbol.toUpperCase(), "$" + num(c.current_price), num(c.current_price / usdt)]
+          .forEach(t => fila.insertCell().textContent = t);
+      });
+      estado.textContent = "1 USDT = $" + num(usdt) + " COP";
+    })
+    .catch(() => estado.textContent = "Precios no disponibles. Recarga en un minuto.");
+</script>
 </body>
-</html
-  >
+</html>
