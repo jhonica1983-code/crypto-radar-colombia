@@ -61,6 +61,7 @@
         estado.textContent = "Precios no disponibles (" + error.message + ").";
       }
     });
-</script>
+setInterval(() => { if (!document.hidden) location.reload(); }, 120000);
+</script> 
 </body>
 </html>
