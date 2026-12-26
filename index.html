@@ -9,15 +9,15 @@
     body { font-family: sans-serif; background: #0f172a; color: #f1f5f9; padding: 16px; }
     h1, a { color: #facc15; }
     div { background: #1e293b; padding: 14px; border-radius: 12px; margin-bottom: 12px; }
-    table { width: 100%; font-size: 14px; border-collapse: collapse; }
-    th, td { text-align: right; padding: 6px 2px; }
+    table { width: 100%; font-size: 14px; }
+    th, td { text-align: right; padding: 5px 2px; }
     th:first-child, td:first-child { text-align: left; }
   </style>
 </head>
 <body>
   <h1>📡 Crypto Radar Colombia</h1>
   <div>
-    <h2>Top 10</h2>
+    <h2>10 monedas principales</h2>
     <p id="estado">Cargando...</p>
     <table>
       <thead><tr><th>Moneda</th><th>COP</th><th>USDT</th></tr></thead>
@@ -30,21 +30,37 @@
   <div><h2>Seguridad</h2><p><a href="guia-estafas.html">Leer: cómo detectar estafas →</a></p></div>
   <p><small>Contenido informativo, no es asesoría financiera.</small></p>
 <script>
-  const fuera = ["tether","usd-coin","usds","dai","ethena-usde","usd1-wlfi","paypal-usd","staked-ether","wrapped-steth","wrapped-bitcoin","wrapped-eeth","weth","wrapped-beacon-eth","coinbase-wrapped-btc","binance-bridged-usdt-bnb-smart-chain","figure-heloc","blackrock-usd-institutional-digital-liquidity-fund"];
+  const monedas = { bitcoin:"BTC", ethereum:"ETH", binancecoin:"BNB", ripple:"XRP", solana:"SOL", tron:"TRX", dogecoin:"DOGE", cardano:"ADA", chainlink:"LINK", hyperliquid:"HYPE" };
   const num = n => n.toLocaleString("es-CO", { maximumFractionDigits: n < 10 ? 4 : n < 1000 ? 2 : 0 });
   const estado = document.getElementById("estado");
-  fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=cop&order=market_cap_desc&per_page=50")
-    .then(r => r.json())
-    .then(lista => {
-      const usdt = lista.find(c => c.id === "tether").current_price;
-      lista.filter(c => !fuera.includes(c.id)).slice(0, 10).forEach(c => {
-        const fila = document.getElementById("filas").insertRow();
-        [c.symbol.toUpperCase(), "$" + num(c.current_price), num(c.current_price / usdt)]
-          .forEach(t => fila.insertCell().textContent = t);
-      });
-      estado.textContent = "1 USDT = $" + num(usdt) + " COP";
+
+  function mostrar(d, nota) {
+    const filas = document.getElementById("filas");
+    filas.textContent = "";
+    const usdt = d.tether.cop;
+    for (const id in monedas) {
+      const fila = filas.insertRow();
+      [monedas[id], "$" + num(d[id].cop), num(d[id].cop / usdt)]
+        .forEach(t => fila.insertCell().textContent = t);
+    }
+    estado.textContent = "1 USDT = $" + num(usdt) + " COP. " + nota;
+  }
+
+  const ids = Object.keys(monedas).join(",") + ",tether";
+  fetch("https://api.coingecko.com/api/v3/simple/price?vs_currencies=cop&ids=" + ids)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => {
+      mostrar(d, "Actualizado: " + new Date().toLocaleTimeString("es-CO"));
+      try { localStorage.setItem("precios", JSON.stringify({ d, hora: new Date().toLocaleString("es-CO") })); } catch (e) {}
     })
-    .catch(() => estado.textContent = "Precios no disponibles. Recarga en un minuto.");
+    .catch(error => {
+      try {
+        const g = JSON.parse(localStorage.getItem("precios"));
+        mostrar(g.d, "Precios antiguos, del " + g.hora);
+      } catch (e) {
+        estado.textContent = "Precios no disponibles (" + error.message + ").";
+      }
+    });
 </script>
 </body>
 </html>
