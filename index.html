@@ -11,7 +11,23 @@
   </style>
 </head>
 <body>
-  <h1>📡 Crypto Radar Colombia</h1>
+  <h1>📡 Crypto Radar Colombia</h1><div>
+  <h2>Precios (COP)</h2>
+  <p id="precios">Cargando...</p>
+  <small>Datos de <a href="https://www.coingecko.com" style="color:#facc15">CoinGecko</a></small>
+</div>
+<script>
+  fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=cop")
+    .then(r => r.json())
+    .then(d => {
+      const f = n => "$" + n.toLocaleString("es-CO");
+      document.getElementById("precios").innerHTML =
+        "BTC: " + f(d.bitcoin.cop) + "<br>ETH: " + f(d.ethereum.cop) + "<br>SOL: " + f(d.solana.cop);
+    })
+    .catch(() => {
+      document.getElementById("precios").textContent = "Precios no disponibles. Recarga en un minuto.";
+    });
+</script>
   <div><h2>Análisis</h2><p>Próximamente: análisis del mercado cripto.</p></div>
   <div><h2>Aprende</h2><p>Guías sencillas para empezar.</p></div>
   <div><h2>Seguridad</h2><p>Cómo identificar estafas.</p></div>
