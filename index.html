@@ -1,84 +1,184 @@
 
 <!DOCTYPE html>
-<html lang="es" translate="no">
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crypto Radar Colombia</title>
-  <style>
-    body { font-family: sans-serif; background: #0f172a; color: #f1f5f9; padding: 16px; }
-    h1, a { color: #facc15; }
-    div { background: #1e293b; padding: 14px; border-radius: 12px; margin-bottom: 12px; }
-    table { width: 100%; font-size: 14px; }
-    th, td { text-align: right; padding: 5px 2px; }
-    th:first-child, td:first-child { text-align: left; }
-  </style>
-</head>
-<body>
-  <h1>📡 Crypto Radar Colombia</h1>
-  <div>
-  <h2>Calculadora USDT → COP</h2>
-  <input id="cant" type="number" inputmode="decimal" placeholder="Cantidad de USDT" style="font-size:18px; width:90%; padding:8px">
-  <p id="resultado">Escribe una cantidad</p>
-  <small>Valor de referencia; el precio real puede variar.</small>
-</div>
-<script>
-  document.getElementById("cant").addEventListener("input", e => {
-    const salida = document.getElementById("resultado");
-    try {
-      const tasa = JSON.parse(localStorage.getItem("precios")).d.tether.cop;
-      salida.textContent = "$" + (Number(e.target.value) * tasa).toLocaleString("es-CO", { maximumFractionDigits: 0 }) + " COP";
-    } catch (error) {
-      salida.textContent = "Espera a que carguen los precios";
-    }
-  });
-</script>
-  <div>
-    <h2>10 monedas principales</h2>
-    <p id="estado">Cargando...</p>
-    <table>
-      <thead><tr><th>Moneda</th><th>COP</th><th>USDT</th></tr></thead>
-      <tbody id="filas"></tbody>
-    </table>
-    <small>Datos de <a href="https://www.coingecko.com">CoinGecko</a></small>
-  </div>
-  <div><h2>Análisis</h2><p>Próximamente: análisis del mercado cripto.</p></div>
-  <div><h2>Aprende</h2><p>Guías sencillas para empezar.</p></div>
-  <div><h2>Seguridad</h2><p><a href="guia-estafas.html">Leer: cómo detectar estafas →</a></p></div>
-  <p><small>Contenido informativo, no es asesoría financiera.</small></p>
-<script>
-  const monedas = { bitcoin:"BTC", ethereum:"ETH", binancecoin:"BNB", ripple:"XRP", solana:"SOL", tron:"TRX", dogecoin:"DOGE", cardano:"ADA", chainlink:"LINK", hyperliquid:"HYPE" };
-  const num = n => n.toLocaleString("es-CO", { maximumFractionDigits: n < 10 ? 4 : n < 1000 ? 2 : 0 });
-  const estado = document.getElementById("estado");
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Radar Colombia</title>
 
-  function mostrar(d, nota) {
-    const filas = document.getElementById("filas");
-    filas.textContent = "";
-    const usdt = d.tether.cop;
-    for (const id in monedas) {
-      const fila = filas.insertRow();
-      [monedas[id], "$" + num(d[id].cop), num(d[id].cop / usdt)]
-        .forEach(t => fila.insertCell().textContent = t);
-    }
-    estado.textContent = "1 USDT = $" + num(usdt) + " COP. " + nota;
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: #f1f5f9;
+  padding: 16px;
+}
+h1, a { color: #facc15; }
+.panel {
+  background: #1e293b;
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+input {
+  font-size: 18px;
+  width: 90%;
+  padding: 8px;
+}
+table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+th, td {
+  text-align: right;
+  padding: 8px 2px;
+}
+th:first-child, td:first-child {
+  text-align: left;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📡 Crypto Radar Colombia</h1>
+
+<div class="panel">
+<h2>Calculadora USDT → COP</h2>
+<input id="cant" type="number" min="0" step="any" placeholder="Cantidad de USDT">
+<p id="resultado">Escribe una cantidad</p>
+<small>Precio de referencia. Puede variar según el mercado.</small>
+</div>
+
+<div class="panel">
+<h2>10 monedas principales</h2>
+<p id="estado">Cargando precios...</p>
+<table>
+<thead>
+<tr>
+<th>Moneda</th>
+<th>COP</th>
+<th>USDT</th>
+</tr>
+</thead>
+<tbody id="filas"></tbody>
+</table>
+<small>Datos de <a href="https://www.coingecko.com">CoinGecko</a></small>
+</div>
+
+<div class="panel">
+<h2>📊 Análisis</h2>
+<p>Próximamente: análisis del mercado cripto.</p>
+</div>
+
+<div class="panel">
+<h2>📚 Aprende</h2>
+<p>Aprende a operar en criptomonedas desde cero.</p>
+<a href="./curso.html">Entrar al curso gratuito →</a>
+</div>
+
+<div class="panel">
+<h2>🛡️ Seguridad</h2>
+<a href="./guia-estafas.html">Cómo detectar estafas →</a>
+</div>
+
+<p><small>Contenido informativo. No es asesoría financiera.</small></p>
+
+<script>
+const monedas = {
+  bitcoin: "BTC",
+  ethereum: "ETH",
+  binancecoin: "BNB",
+  ripple: "XRP",
+  solana: "SOL",
+  tron: "TRX",
+  dogecoin: "DOGE",
+  cardano: "ADA",
+  chainlink: "LINK",
+  hyperliquid: "HYPE"
+};
+
+const estado = document.getElementById("estado");
+const filas = document.getElementById("filas");
+const entrada = document.getElementById("cant");
+const resultado = document.getElementById("resultado");
+
+let tasaUSDT = null;
+
+const num = n => Number(n).toLocaleString("es-CO", {
+  maximumFractionDigits: n < 10 ? 4 : n < 1000 ? 2 : 0
+});
+
+entrada.addEventListener("input", () => {
+  const cantidad = Number(entrada.value);
+
+  if (entrada.value === "" || cantidad < 0) {
+    resultado.textContent = "Escribe una cantidad válida";
+    return;
   }
 
-  const ids = Object.keys(monedas).join(",") + ",tether";
-  fetch("https://api.coingecko.com/api/v3/simple/price?vs_currencies=cop&ids=" + ids)
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => {
-      mostrar(d, "Actualizado: " + new Date().toLocaleTimeString("es-CO"));
-      try { localStorage.setItem("precios", JSON.stringify({ d, hora: new Date().toLocaleString("es-CO") })); } catch (e) {}
-    })
-    .catch(error => {
-      try {
-        const g = JSON.parse(localStorage.getItem("precios"));
-        mostrar(g.d, "Precios antiguos, del " + g.hora);
-      } catch (e) {
-        estado.textContent = "Precios no disponibles (" + error.message + ").";
-      }
-    });
-setInterval(() => { if (!document.hidden) location.reload(); }, 120000);
-</script> 
-</body><p><a href="curso.html">📘 Curso de criptomonedas gratis</a></p>
+  if (tasaUSDT === null) {
+    resultado.textContent = "Esperando los precios...";
+    return;
+  }
+
+  resultado.textContent = "$" +
+    (cantidad * tasaUSDT).toLocaleString("es-CO", {
+      maximumFractionDigits: 0
+    }) + " COP";
+});
+
+async function cargarPrecios() {
+  try {
+    const ids = Object.keys(monedas).join(",") + ",tether";
+
+    const respuesta = await fetch(
+      "https://api.coingecko.com/api/v3/simple/price?vs_currencies=cop&ids=" + ids
+    );
+
+    if (!respuesta.ok) throw new Error("Error " + respuesta.status);
+
+    const datos = await respuesta.json();
+
+    tasaUSDT = datos.tether.cop;
+    filas.innerHTML = "";
+
+    for (const id in monedas) {
+      if (!datos[id]) continue;
+
+      const fila = filas.insertRow();
+
+      [
+        monedas[id],
+        "$" + num(datos[id].cop),
+        num(datos[id].cop / tasaUSDT)
+      ].forEach(valor => {
+        fila.insertCell().textContent = valor;
+      });
+    }
+
+    estado.textContent =
+      "1 USDT = $" + num(tasaUSDT) +
+      " COP | Actualizado: " +
+      new Date().toLocaleTimeString("es-CO");
+
+    if (entrada.value !== "") {
+      entrada.dispatchEvent(new Event("input"));
+    }
+
+  } catch (error) {
+    estado.textContent =
+      "No se pudieron actualizar los precios. " + error.message;
+  }
+}
+
+cargarPrecios();
+
+setInterval(() => {
+  if (!document.hidden) cargarPrecios();
+}, 120000);
+</script>
+
+</body>
 </html>
